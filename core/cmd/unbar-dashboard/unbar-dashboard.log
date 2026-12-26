@@ -1,0 +1,14 @@
+2026-12-26 11:46:02 resolver source: builtin
+2026-12-26 11:46:02 resolver source: network
+2026-12-26 11:46:02 restarting service: resolver source changed to network
+2026-12-26 11:46:02 resolver source: custom
+2026-12-26 11:46:02 restarting service: resolver source changed to custom
+2026-12-26 11:46:02 resolver list imported: r.txt
+2026-12-26 11:46:02 restarting service: resolver list imported
+2026-12-26 11:47:15 resolver source: builtin
+2026-12-26 11:47:15 resolver source: network
+2026-12-26 11:47:15 restarting service: resolver source changed to network
+2026-12-26 11:47:15 resolver source: custom
+2026-12-26 11:47:15 restarting service: resolver source changed to custom
+2026-12-26 11:47:15 resolver list imported: r.txt
+2026-12-26 11:47:15 restarting service: resolver list imported

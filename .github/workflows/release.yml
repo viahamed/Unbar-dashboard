@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Vet and test
+        working-directory: core
+        run: |
+          go vet ./...
+          go test ./...
+      - name: Build offline packages
+        run: ./scripts/build-release.sh "${GITHUB_REF_NAME#v}"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/unbar-dashboard-linux-amd64.tar.gz \
+            dist/unbar-dashboard-linux-arm64.tar.gz \
+            dist/SHA256SUMS \
+            --title "${GITHUB_REF_NAME#v}" \
+            --notes-file CHANGELOG.md
