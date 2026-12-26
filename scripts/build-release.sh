@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build offline release packages for x86_64 and ARM64 into dist/.
-# Usage: ./scripts/build-release.sh [version]   (default: 1.0.0)
+# Usage: ./scripts/build-release.sh [version]   (default: 1.0.1)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION="${1:-${VERSION:-1.0.0}}"
+VERSION="${1:-${VERSION:-1.0.1}}"
 rm -rf dist
 mkdir -p dist
 for arch in amd64 arm64; do

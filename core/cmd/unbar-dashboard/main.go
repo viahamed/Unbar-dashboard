@@ -31,7 +31,7 @@ import (
 	"golang.org/x/crypto/pbkdf2"
 )
 
-const version = "1.0.0"
+const version = "1.0.1"
 
 //go:embed dashboard.html
 var dashboardHTML []byte

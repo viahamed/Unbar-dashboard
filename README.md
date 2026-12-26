@@ -4,7 +4,7 @@
 
 TUN، Kill switch و پراکسی شبکهٔ محلی ندارد؛ عمداً ساده، سبک و تک‌کاره است. یک فایل اجرایی، بدون وابستگی، با سرویس systemd.
 
-> نسخهٔ فعلی: **1.0.0** — معماری‌ها: x86_64 و ARM64 — نیاز: لینوکس با systemd و دسترسی root.
+> نسخهٔ فعلی: **1.0.1** — معماری‌ها: x86_64 و ARM64 — نیاز: لینوکس با systemd و دسترسی root.
 
 ## امکانات
 
@@ -70,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packa
 نصب نسخهٔ مشخص:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo UNBAR_VERSION=v1.0.0 bash
+curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo UNBAR_VERSION=v1.0.1 bash
 ```
 
 نصب بدون پرسش (خودکار):
@@ -107,7 +107,7 @@ sudo UNBAR_DASHBOARD_PORT=2087 UNBAR_SOCKS_PORT=1080 UNBAR_DOMAIN=panel.example.
 
    ```bash
    tar -xzf unbar-dashboard-linux-amd64.tar.gz
-   cd unbar-dashboard-1.0.0-linux-amd64
+   cd unbar-dashboard-1.0.1-linux-amd64
    ```
 
 5. نصب را اجرا کن:
@@ -164,7 +164,7 @@ cd Unbar-dashboard/core
 go vet ./...
 go test ./...
 cd ..
-./scripts/build-release.sh 1.0.0   # بسته‌های آفلاین در dist/
+./scripts/build-release.sh 1.0.1   # بسته‌های آفلاین در dist/
 ```
 
 ## English summary

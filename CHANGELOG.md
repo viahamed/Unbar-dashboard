@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-26
+
+- Fixed the mobile connection card: Connect/Disconnect and Restart stay side by side at the top in both states, Local SOCKS5 is no longer clipped, and username/password are tidier.
+- Centered the light/dark theme icon.
+
 ## 1.0.0 — 2026-12-26
 
 First public release of Unbar Dashboard.
