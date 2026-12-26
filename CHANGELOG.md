@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 — 2026-12-26
+
+- Mobile connection card tidied: Connect/Disconnect and Restart side by side at the top in both states, no empty space below the card, Local SOCKS5 / Username / Password stacked full-width with complete content, username/password left-to-right with only the show icon at right; health percent removed from the connection card (it has its own card below).
+- All capsules and chips use Android shapes with centered text, including فا/EN, light/dark, Logout, Local SOCKS5, Username, Password and chart axis selectors; health percent is an Android-style capsule.
+- Single light/dark toggle: tapping it switches mode; icon truly centered, moon in main colour, dark-mode sun in accent orange.
+- Guide arrows point down when closed and up when open.
+- Detailed logs switch in Logs for detailed tunnel and resolver diagnostics.
+- Save button in Settings has clear spacing below the field above it.
+
 ## 1.0.1 — 2026-12-26
 
 - Fixed the mobile connection card: Connect/Disconnect and Restart stay side by side at the top in both states, Local SOCKS5 is no longer clipped, and username/password are tidier.

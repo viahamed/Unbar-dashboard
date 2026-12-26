@@ -15,6 +15,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/url"
@@ -31,7 +32,7 @@ import (
 	"golang.org/x/crypto/pbkdf2"
 )
 
-const version = "1.0.1"
+const version = "1.0.2"
 
 //go:embed dashboard.html
 var dashboardHTML []byte
@@ -57,6 +58,7 @@ type Config struct {
 	Fastest           bool                `json:"fastest"`
 	AutoSwitch        bool                `json:"autoSwitch"`
 	AutoConnect       bool                `json:"autoConnect"`
+	DetailedLogs      bool                `json:"detailedLogs,omitempty"`
 	TCPMode           bool                `json:"tcpMode,omitempty"`
 	SocksUser         string              `json:"socksUser,omitempty"`
 	SocksPass         string              `json:"socksPass,omitempty"`
@@ -202,9 +204,12 @@ func NewApp(cfgPath, dataDir string) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &App{cfgPath: cfgPath, dataDir: dataDir, cfg: cfg, control: ctl, token: token,
+	app := &App{cfgPath: cfgPath, dataDir: dataDir, cfg: cfg, control: ctl, token: token,
 		controlURL: "http://" + addr.String(), client: &http.Client{Timeout: 90 * time.Second},
-		sessions: loadSessions(dataDir), attempts: map[string][]time.Time{}, started: time.Now()}, nil
+		sessions: loadSessions(dataDir), attempts: map[string][]time.Time{}, started: time.Now()}
+	log.SetFlags(0)
+	log.SetOutput(coreLogWriter{app: app})
+	return app, nil
 }
 
 func (a *App) Run() error {
@@ -342,12 +347,30 @@ func serveEmbeddedAsset(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+type coreLogWriter struct{ app *App }
+
+func (w coreLogWriter) Write(p []byte) (int, error) {
+	w.app.mu.Lock()
+	detailed := w.app.cfg.DetailedLogs
+	w.app.mu.Unlock()
+	if detailed {
+		for _, line := range strings.Split(strings.TrimRight(string(p), "\n"), "\n") {
+			if strings.TrimSpace(line) != "" {
+				w.app.log("core " + line)
+			}
+		}
+	} else {
+		_, _ = os.Stderr.Write(p)
+	}
+	return len(p), nil
+}
+
 func (a *App) log(msg string) {
 	line := time.Now().Format("2006-01-02 15:04:05") + " " + msg
 	a.mu.Lock()
 	a.logs = append(a.logs, line)
-	if len(a.logs) > 300 {
-		a.logs = a.logs[len(a.logs)-300:]
+	if len(a.logs) > 2000 {
+		a.logs = a.logs[len(a.logs)-2000:]
 	}
 	a.mu.Unlock()
 	fmt.Println(line)
@@ -708,7 +731,7 @@ func (a *App) handleState(w http.ResponseWriter, r *http.Request) {
 		"ok": true, "version": version, "status": a.status(), "scan": a.scanStatus(),
 		"servers": publicServers(cfg.Servers), "connectedId": connected, "lastError": lastError,
 		"settings": map[string]any{"socksPort": cfg.SocksPort, "dashboardPort": cfg.DashboardPort, "domain": cfg.Domain,
-			"fastest": cfg.Fastest, "autoSwitch": cfg.AutoSwitch, "autoConnect": cfg.AutoConnect, "tcpMode": cfg.TCPMode, "ipv6": cfg.ipv6Enabled(), "selectedId": cfg.SelectedID, "socksUser": cfg.SocksUser, "socksPass": cfg.SocksPass,
+			"fastest": cfg.Fastest, "autoSwitch": cfg.AutoSwitch, "autoConnect": cfg.AutoConnect, "detailedLogs": cfg.DetailedLogs, "tcpMode": cfg.TCPMode, "ipv6": cfg.ipv6Enabled(), "selectedId": cfg.SelectedID, "socksUser": cfg.SocksUser, "socksPass": cfg.SocksPass,
 			"subscriptionSet": cfg.SubscriptionURL != "", "resolverCount": len(cfg.pool(network)),
 			"resolverMode": cfg.resolverMode(), "customResolvers": strings.Join(cfg.CustomResolvers, ", "),
 			"customCount":    expandedCount(cfg.CustomResolvers),
@@ -960,7 +983,7 @@ func (a *App) connectServer(s Server) error {
 		"resolverMode": plan.Mode, "resolvers": plan.Resolvers, "discoveryCandidates": plan.Discovery,
 		"userCandidates": plan.User, "probeResolvers": plan.Probe,
 		"socksPort": cfg.SocksPort, "httpPort": 0, "lan": false,
-		"proxyUser": cfg.SocksUser, "proxyPass": cfg.SocksPass, "auth": cfg.SocksUser != "", "geoBypass": false, "mode": "proxy"})
+		"proxyUser": cfg.SocksUser, "proxyPass": cfg.SocksPass, "auth": cfg.SocksUser != "", "geoBypass": false, "diagnosticLogs": cfg.DetailedLogs, "mode": "proxy"})
 	a.mu.Lock()
 	if err == nil {
 		a.connected = s.ID
@@ -1275,6 +1298,7 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 		SocksUser     string `json:"socksUser"`
 		SocksPass     string `json:"socksPass"`
 		IPv6          *bool  `json:"ipv6"`
+		DetailedLogs  *bool  `json:"detailedLogs"`
 		Password      string `json:"password"`
 	}
 	if decode(r, &req) != nil {
@@ -1319,6 +1343,9 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 	if req.IPv6 != nil {
 		a.cfg.IPv6 = req.IPv6
 	}
+	if req.DetailedLogs != nil {
+		a.cfg.DetailedLogs = *req.DetailedLogs
+	}
 	if req.Password != "" {
 		if len(req.Password) < 8 {
 			a.cfg = old
@@ -1353,6 +1380,10 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 		a.mu.Unlock()
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "restart": restart})
+	if req.DetailedLogs != nil && connectedID != 0 {
+		_, _ = a.coreCall(http.MethodPost, "/v1/live-settings", map[string]any{"diagnosticLogs": *req.DetailedLogs})
+		a.log(fmt.Sprintf("detailed logs %v", *req.DetailedLogs))
+	}
 	if tcpChanged && !restart && connectedID != 0 {
 		// Apply the new transport immediately by reconnecting the same server.
 		go func() {

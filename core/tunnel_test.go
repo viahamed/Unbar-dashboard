@@ -44,7 +44,7 @@ func TestNormalizeResolverEntry(t *testing.T) {
 // includes all 192 IPs received on 2026-11-20 (33 were already in
 // ir.txt; the other 159 were merged in, 75 of them only after a
 // 2026-11-21 audit found the first merge had dropped them).
-// (2026-12-04, Hamed's request): the 1.0.35 Iranian-only rule is
+// (2026-12-04, viahamed's request): the 1.0.35 Iranian-only rule is
 // relaxed — 32 public, UNFILTERED resolvers (Google, Cloudflare,
 // Quad9 unsecured, AdGuard non-filtering, DNS.SB, Control D
 // unfiltered; IPv4 and IPv6) now ship in public-resolvers.txt. (24
@@ -115,7 +115,7 @@ func TestBundledResolversIncludePublic(t *testing.T) {
 			t.Fatalf("public list is missing %s", want)
 		}
 	}
-	// Filtering variants must never be in the list. (2026-12-09, Hamed's
+	// Filtering variants must never be in the list. (2026-12-09, viahamed's
 	// rule: only FAMILY-content filtering is excluded. Malware-only and
 	// ad-blocking variants are allowed: Quad9 9.9.9.9, Cloudflare 1.1.1.2
 	// and AdGuard Default 94.140.14.14 ship in the list since the 1.0.5

@@ -119,7 +119,7 @@ func TestResolverSourceSwitchRestartsService(t *testing.T) {
 func TestDashboardPersonalization(t *testing.T) {
 	html := string(dashboardHTML)
 	for _, want := range []string{
-		"شخصی‌سازی", "Personalization", "setTheme('light')", "setTheme('dark')",
+		"شخصی‌سازی", "Personalization", "toggleTheme()", "theme-toggle-settings",
 		"setLang('fa')", "setLang('en')", "setColour('main'", "setColour('accent'",
 		"unbar-appearance", "prefers-color-scheme: dark", "html[data-theme=dark]",
 		"onColour", "waitForRestart", "با تغییر منبع، سرویس خودکار راه‌اندازی مجدد می‌شود.",

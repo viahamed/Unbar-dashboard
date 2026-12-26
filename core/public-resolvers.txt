@@ -1,4 +1,4 @@
-# Public DNS resolvers (added 2026-12-04 at Hamed's request).
+# Public DNS resolvers (added 2026-12-04 at viahamed's request).
 #
 # These are tried AFTER the Iranian list (ir-resolvers.txt): the loader
 # appends this file behind it, so Iranian resolvers keep their place at
@@ -49,7 +49,7 @@
 [2606:1a40::]:53
 [2606:1a40:1::]:53
 # IPv4 counterparts of the public IPv6 resolvers, added 2026-12-09 at
-# Hamed's request (for final 1.0.5). NOTE: unlike the unfiltered entries
+# viahamed's request (for final 1.0.5). NOTE: unlike the unfiltered entries
 # above, these block malware/ads/phishing — but none of them blocks
 # family/adult content (checked 2026-12-09: Quad9 has no family tier;
 # 1.1.1.2 is malware-only, 1.1.1.3 is the adult-content one; AdGuard

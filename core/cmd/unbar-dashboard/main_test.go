@@ -88,8 +88,8 @@ func TestSocksCredentialsPersistAndDashboardFields(t *testing.T) {
 
 func TestCheckboxOptionsAreSwitches(t *testing.T) {
 	html := string(dashboardHTML)
-	if got := strings.Count(html, `type="checkbox"`); got != 4 {
-		t.Fatalf("expected 4 switch options, got %d", got)
+	if got := strings.Count(html, `type="checkbox"`); got != 5 {
+		t.Fatalf("expected 5 switch options, got %d", got)
 	}
 	for _, want := range []string{
 		".switch input{appearance:none",
@@ -156,14 +156,20 @@ func TestTopControlsAndSettingsOrder(t *testing.T) {
 	// Top panel carries the logo plus FA/EN and a light/dark icon.
 	// Login card keeps a centered logo and the same FA/EN + theme controls.
 	for _, want := range []string{
-		`class="lang-fa-btn" onclick="setLang('fa')">FA<`,
+		`class="lang-fa-btn" onclick="setLang('fa')">فا<`,
 		`class="lang-en-btn" onclick="setLang('en')">EN<`,
-		`class="themebtn" onclick="toggleThemeIcon()"`,
-		"function toggleThemeIcon()",
+		`class="theme-toggle-btn" onclick="toggleTheme()"`,
+		`function toggleTheme()`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("top controls missing %q", want)
 		}
+	}
+	if strings.Count(html, `class="theme-toggle-btn" onclick="toggleTheme()"`) != 3 {
+		t.Fatal("single theme toggle must exist in login card, sidebar and mobile topbar")
+	}
+	if strings.Contains(html, "themeseg") || strings.Contains(html, "setTheme(") {
+		t.Fatal("theme control must be a single toggle, not a two-button segment")
 	}
 	if strings.Count(html, `class="topcontrols"`) != 3 {
 		t.Fatal("top controls must exist in login card, sidebar and mobile topbar")

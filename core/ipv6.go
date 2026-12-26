@@ -1,6 +1,6 @@
 package core
 
-// IPv6 support (2026-12-04, Hamed: "IPv6 should work like IPv4
+// IPv6 support (2026-12-04, viahamed: "IPv6 should work like IPv4
 // everywhere, used automatically when available and skipped when not,
 // nothing silently dropped that could work").
 //

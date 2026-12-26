@@ -1,2 +1,7 @@
 *.tmp
 .DS_Store
+*.log
+
+# Go / build output (dist/ release tarballs are tracked on purpose for offline install)
+/bin/
+*.test

@@ -23,6 +23,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; skipping publish."
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" \
             dist/unbar-dashboard-linux-amd64.tar.gz \
             dist/unbar-dashboard-linux-arm64.tar.gz \

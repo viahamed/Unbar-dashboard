@@ -80,7 +80,7 @@ var bundledIRResolvers = parseBundledResolverList(irResolversData)
 //go:embed public-resolvers.txt
 var publicResolversData string
 
-// bundledPublicResolvers (2026-12-04, Hamed's request) is the short list
+// bundledPublicResolvers (2026-12-04, viahamed's request) is the short list
 // of public, UNFILTERED resolvers (Google, Cloudflare, Quad9 unsecured,
 // AdGuard non-filtering, DNS.SB, Control D unfiltered), IPv4 and IPv6,
 // each checked against the provider's documentation (see the file). It

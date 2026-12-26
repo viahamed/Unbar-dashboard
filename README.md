@@ -1,10 +1,16 @@
 # Unbar Dashboard
 
+**[فارسی](#فارسی) | [English](#english-summary)**
+
+<a id="فارسی"></a>
+
+<div dir="rtl" lang="fa">
+
 داشبورد سبک و امن آنبار برای سرور لینوکس. روی سرور ایران نصب می‌شود، از راه تونل DNS به سرور آنبار وصل می‌شود و فقط یک خروجی **SOCKS5 محلی** می‌دهد تا در همان سرور به‌عنوان Outbound در 3x-ui یا هر برنامهٔ دیگری استفاده شود.
 
 TUN، Kill switch و پراکسی شبکهٔ محلی ندارد؛ عمداً ساده، سبک و تک‌کاره است. یک فایل اجرایی، بدون وابستگی، با سرویس systemd.
 
-> نسخهٔ فعلی: **1.0.1** — معماری‌ها: x86_64 و ARM64 — نیاز: لینوکس با systemd و دسترسی root.
+> نسخهٔ فعلی: **1.0.2** — معماری‌ها: x86_64 و ARM64 — نیاز: لینوکس با systemd و دسترسی root.
 
 ## امکانات
 
@@ -70,7 +76,7 @@ curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packa
 نصب نسخهٔ مشخص:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo UNBAR_VERSION=v1.0.1 bash
+curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo UNBAR_VERSION=v1.0.2 bash
 ```
 
 نصب بدون پرسش (خودکار):
@@ -103,11 +109,13 @@ sudo UNBAR_DASHBOARD_PORT=2087 UNBAR_SOCKS_PORT=1080 UNBAR_DOMAIN=panel.example.
    ```
 
    باید جلوی فایل معماری سرور `OK` نوشته شود. اگر `FAILED` دیدی، فایل خراب منتقل شده؛ دوباره منتقلش کن.
+
+   > فایل `SHA256SUMS` را از همان جایی بگیر که بسته را گرفته‌ای (پوشهٔ `dist/` یا Releases)؛ بسته‌های این دو جا جدا ساخته شده‌اند و هش‌هایشان یکی نیست.
 4. فایل را باز کن و وارد پوشه شو:
 
    ```bash
    tar -xzf unbar-dashboard-linux-amd64.tar.gz
-   cd unbar-dashboard-1.0.1-linux-amd64
+   cd unbar-dashboard-1.0.2-linux-amd64
    ```
 
 5. نصب را اجرا کن:
@@ -164,8 +172,10 @@ cd Unbar-dashboard/core
 go vet ./...
 go test ./...
 cd ..
-./scripts/build-release.sh 1.0.1   # بسته‌های آفلاین در dist/
+./scripts/build-release.sh 1.0.2   # بسته‌های آفلاین در dist/
 ```
+
+</div>
 
 ## English summary
 
@@ -179,8 +189,20 @@ Install online (always the latest release, SHA-256 verified):
 curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo bash
 ```
 
-Offline: download `unbar-dashboard-linux-amd64.tar.gz` (or `-arm64`) and `SHA256SUMS` from Releases or [`dist/`](dist/), copy them to the server, verify with `sha256sum -c SHA256SUMS`, extract, and run `sudo ./install.sh`. Re-running the installer upgrades in place and keeps all settings.
+Offline: download `unbar-dashboard-linux-amd64.tar.gz` (or `-arm64`) and `SHA256SUMS` from Releases or [`dist/`](dist/), copy them to the server, verify with `sha256sum -c SHA256SUMS`, extract, and run `sudo ./install.sh`. Take `SHA256SUMS` from the same place as the tarball (`dist/` or Releases): the two are built separately and their hashes differ. Re-running the installer upgrades in place and keeps all settings.
 
-## مجوز
+Related repositories: [Android app](https://github.com/viahamed/unbar), [iOS app](https://github.com/viahamed/unbar-ios), [Windows app](https://github.com/viahamed/unbar-windows), [server setup](https://github.com/viahamed/unbar-server). Changes: [CHANGELOG.md](CHANGELOG.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## License / مجوز
+
+[GPL-3.0](LICENSE) — by Break The Barriers. Built on the [Soar](third_party/soar) DNS tunnel; third-party notices in [`third_party/NOTICES.md`](third_party/NOTICES.md).
+
+<div dir="rtl" lang="fa">
 
 [GPL-3.0](LICENSE) — ساختهٔ Break The Barriers. بر پایهٔ تونل DNS پروژهٔ [Soar](third_party/soar)؛ اطلاعیه‌های شخص ثالث در [`third_party/NOTICES.md`](third_party/NOTICES.md).
+
+نگه‌دارنده: **viahamed** ([github.com/viahamed](https://github.com/viahamed)).
+
+</div>
+
+Maintainer: **viahamed** ([github.com/viahamed](https://github.com/viahamed)).
