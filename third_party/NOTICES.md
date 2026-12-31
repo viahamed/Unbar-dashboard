@@ -95,7 +95,7 @@ folder as `licenses/`.
   Project Authors. Full text: `third_party/vazirmatn/OFL.txt` in the
   repository and `licenses/Vazirmatn-OFL.txt` in the package.
 
-## Soar v0.2.6 (DNS tunnel core, vendored)
+## Soar v0.2.7 (DNS tunnel core, vendored)
 
 - Vendored with Unbar's local patches in `third_party/soar/`; see
   `third_party/soar/README.md` and `third_party/soar/LICENSE`.

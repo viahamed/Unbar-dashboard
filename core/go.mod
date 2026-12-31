@@ -3,7 +3,7 @@ module github.com/viahamed/unbar-dashboard/core
 go 1.26.0
 
 require (
-	github.com/getlantern/soar v0.2.6
+	github.com/getlantern/soar v0.2.7
 	golang.org/x/crypto v0.58.0
 	golang.org/x/sys v0.49.0
 )

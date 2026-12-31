@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 — 2026-12-31
+
+- Soar core updated to **v0.2.7** (upstream server hello-overload fix and deploy docs; client protocol unchanged). Smart restart from 1.0.3 is unchanged.
+- هستهٔ Soar به **v0.2.7** به‌روز شد. ری‌استارت هوشمند نسخهٔ 1.0.3 بدون تغییر ماند.
+
 ## 1.0.3 — 2026-12-31
 
 - Smart restart, on by default with a Settings switch and a status line on Home: when both the displayed mean quality and the median quality of healthy resolvers stay below 50% for 3 minutes, the service restarts itself. At most 3 attempts per episode with 10- and 20-minute waits; if quality still does not recover it stays quiet for 1 hour, then 2 and 4 hours between single trial attempts, with an absolute cap of 6 automatic restarts per 24 hours. Counters and silence persist on disk across restarts, manual disconnect is remembered and never overridden, and unknown quality, scanning or an unestablished session never trigger a restart.
