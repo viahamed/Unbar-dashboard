@@ -542,6 +542,7 @@ type statusResponse struct {
 	HealthyResolvers int    `json:"healthyResolvers"`
 	TotalResolvers   int    `json:"totalResolvers"`
 	ActiveStreams    int    `json:"activeStreams"`
+	ScanRunning      bool   `json:"scanRunning"`
 	Up               uint64 `json:"up"`
 	Down             uint64 `json:"down"`
 	WireUp           uint64 `json:"wireUp"`
@@ -627,6 +628,7 @@ func (s *ControlServer) handleStatus(w http.ResponseWriter, r *http.Request) {
 	resp.HealthyResolvers = snap.HealthyResolvers
 	resp.TotalResolvers = snap.TotalResolvers
 	resp.ActiveStreams = snap.ActiveStreams
+	resp.ScanRunning = snap.ScanRunning
 	resp.Up = snap.Up
 	resp.Down = snap.Down
 	resp.WireUp = snap.WireUp

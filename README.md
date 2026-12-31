@@ -10,7 +10,7 @@
 
 TUN، Kill switch و پراکسی شبکهٔ محلی ندارد؛ عمداً ساده، سبک و تک‌کاره است. یک فایل اجرایی، بدون وابستگی، با سرویس systemd.
 
-> نسخهٔ فعلی: **1.0.2** — معماری‌ها: x86_64 و ARM64 — نیاز: لینوکس با systemd و دسترسی root.
+> نسخهٔ فعلی: **1.0.3** — معماری‌ها: x86_64 و ARM64 — نیاز: لینوکس با systemd و دسترسی root.
 
 ## امکانات
 
@@ -46,6 +46,7 @@ TUN، Kill switch و پراکسی شبکهٔ محلی ندارد؛ عمداً س
 
 - پورت ساکس محلی، نام کاربری و رمز ساکس (هر دو خالی یعنی بدون رمز)، پورت داشبورد، دامنهٔ HTTPS و تغییر رمز داشبورد.
 - اتصال خودکار هنگام شروع، پشتیبان‌گیری و بازیابی تنظیمات و سرورها.
+- ری‌استارت هوشمند (پیش‌فرض روشن): اگر میانگین و میانهٔ کیفیت ریزالورهای سالم هر دو ۳ دقیقه پیاپی زیر ۵۰٪ بمانند، سرویس راه‌اندازی مجدد می‌شود؛ حداکثر ۳ تلاش با انتظار ۱۰ و ۲۰ دقیقه، بعد سکوت ۱، ۲ و ۴ ساعته و سقف ۶ ری‌استارت در ۲۴ ساعت. وضعیتش در خانه دیده می‌شود و از تنظیمات خاموش می‌شود.
 - لاگ‌ها در بخش جدا، با کپی و دانلود فایل txt روی گوشی یا کامپیوتر.
 - راهنمای کامل فارسی و انگلیسی داخل داشبورد، ساده و مرتب.
 
@@ -76,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packa
 نصب نسخهٔ مشخص:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo UNBAR_VERSION=v1.0.2 bash
+curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo UNBAR_VERSION=v1.0.3 bash
 ```
 
 نصب بدون پرسش (خودکار):
@@ -115,7 +116,7 @@ sudo UNBAR_DASHBOARD_PORT=2087 UNBAR_SOCKS_PORT=1080 UNBAR_DOMAIN=panel.example.
 
    ```bash
    tar -xzf unbar-dashboard-linux-amd64.tar.gz
-   cd unbar-dashboard-1.0.2-linux-amd64
+   cd unbar-dashboard-1.0.3-linux-amd64
    ```
 
 5. نصب را اجرا کن:
@@ -172,7 +173,7 @@ cd Unbar-dashboard/core
 go vet ./...
 go test ./...
 cd ..
-./scripts/build-release.sh 1.0.2   # بسته‌های آفلاین در dist/
+./scripts/build-release.sh 1.0.3   # بسته‌های آفلاین در dist/
 ```
 
 </div>
@@ -181,7 +182,7 @@ cd ..
 
 Unbar Dashboard is a light, secure Linux client for an Iran server: it connects to an Unbar server through a DNS tunnel and exposes only a local SOCKS5 output on `127.0.0.1`, ready to use as an outbound in 3x-ui. No TUN, no kill switch, no LAN proxy — one static binary with a hardened systemd service.
 
-The bilingual (FA/EN) dashboard offers live stats, a customizable resolver bubble chart and sortable table, four resolver sources (Built-in, Custom, Import, Network) with graphical scanning, servers and subscriptions, Fastest and Auto switch, UDP / UDP+TCP transport, IPv6, personalization (theme and colours), separate logs with copy and txt download, backup/restore and a full in-app guide. Security includes a PBKDF2-hashed dashboard password, hashed persistent sessions, login rate limiting, strict cookies, full security headers, noindex and generic 404 responses against scanning and fingerprinting.
+The bilingual (FA/EN) dashboard offers live stats, a customizable resolver bubble chart and sortable table, four resolver sources (Built-in, Custom, Import, Network) with graphical scanning, servers and subscriptions, Fastest and Auto switch, smart restart (on by default: restarts the service when mean and median healthy-resolver quality both stay below 50% for 3 minutes, at most 3 attempts with 10- and 20-minute waits, then 1/2/4-hour silence and a cap of 6 restarts per 24 hours), UDP / UDP+TCP transport, IPv6, personalization (theme and colours), separate logs with copy and txt download, backup/restore and a full in-app guide. Security includes a PBKDF2-hashed dashboard password, hashed persistent sessions, login rate limiting, strict cookies, full security headers, noindex and generic 404 responses against scanning and fingerprinting.
 
 Install online (always the latest release, SHA-256 verified):
 

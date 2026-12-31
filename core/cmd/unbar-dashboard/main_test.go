@@ -88,8 +88,8 @@ func TestSocksCredentialsPersistAndDashboardFields(t *testing.T) {
 
 func TestCheckboxOptionsAreSwitches(t *testing.T) {
 	html := string(dashboardHTML)
-	if got := strings.Count(html, `type="checkbox"`); got != 5 {
-		t.Fatalf("expected 5 switch options, got %d", got)
+	if got := strings.Count(html, `type="checkbox"`); got != 6 {
+		t.Fatalf("expected 6 switch options, got %d", got)
 	}
 	for _, want := range []string{
 		".switch input{appearance:none",

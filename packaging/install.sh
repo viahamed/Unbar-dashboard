@@ -2,7 +2,7 @@
 # Unbar Dashboard installer — online (latest release) or offline (extracted package).
 # Online:  curl -fsSL https://raw.githubusercontent.com/viahamed/Unbar-dashboard/main/packaging/install.sh | sudo bash
 # Offline: extract the release tar.gz, then run: sudo ./install.sh
-# Unattended: UNBAR_VERSION=v1.0.2 UNBAR_DASHBOARD_PORT=2087 UNBAR_SOCKS_PORT=1080
+# Unattended: UNBAR_VERSION=v1.0.3 UNBAR_DASHBOARD_PORT=2087 UNBAR_SOCKS_PORT=1080
 #             UNBAR_DOMAIN=panel.example.com UNBAR_DASHBOARD_PASSWORD=... sudo -E bash install.sh
 set -euo pipefail
 REPO="viahamed/Unbar-dashboard"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 — 2026-12-31
+
+- Smart restart, on by default with a Settings switch and a status line on Home: when both the displayed mean quality and the median quality of healthy resolvers stay below 50% for 3 minutes, the service restarts itself. At most 3 attempts per episode with 10- and 20-minute waits; if quality still does not recover it stays quiet for 1 hour, then 2 and 4 hours between single trial attempts, with an absolute cap of 6 automatic restarts per 24 hours. Counters and silence persist on disk across restarts, manual disconnect is remembered and never overridden, and unknown quality, scanning or an unestablished session never trigger a restart.
+- ری‌استارت هوشمند با کلید تنظیمات و خط وضعیت در خانه: اگر میانگین و میانهٔ کیفیت هر دو ۳ دقیقه زیر ۵۰٪ بمانند سرویس راه‌اندازی مجدد می‌شود؛ حداکثر ۳ تلاش، بعد سکوت و سقف ۶ ری‌استارت در ۲۴ ساعت.
+
 ## 1.0.2 — 2026-12-26
 
 - Mobile connection card tidied: Connect/Disconnect and Restart side by side at the top in both states, no empty space below the card, Local SOCKS5 / Username / Password stacked full-width with complete content, username/password left-to-right with only the show icon at right; health percent removed from the connection card (it has its own card below).

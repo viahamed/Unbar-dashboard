@@ -32,7 +32,7 @@ import (
 	"golang.org/x/crypto/pbkdf2"
 )
 
-const version = "1.0.2"
+const version = "1.0.3"
 
 //go:embed dashboard.html
 var dashboardHTML []byte
@@ -58,6 +58,8 @@ type Config struct {
 	Fastest           bool                `json:"fastest"`
 	AutoSwitch        bool                `json:"autoSwitch"`
 	AutoConnect       bool                `json:"autoConnect"`
+	SmartRestart      *bool               `json:"smartRestart,omitempty"`
+	ManualOff         bool                `json:"manualOff,omitempty"`
 	DetailedLogs      bool                `json:"detailedLogs,omitempty"`
 	TCPMode           bool                `json:"tcpMode,omitempty"`
 	SocksUser         string              `json:"socksUser,omitempty"`
@@ -92,7 +94,8 @@ func scanTransport(enabled bool) string {
 	}
 	return "udp"
 }
-func (c Config) ipv6Enabled() bool { return c.IPv6 == nil || *c.IPv6 }
+func (c Config) ipv6Enabled() bool         { return c.IPv6 == nil || *c.IPv6 }
+func (c Config) smartRestartEnabled() bool { return c.SmartRestart == nil || *c.SmartRestart }
 func (a *App) tcpEnabled() bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -119,6 +122,7 @@ type App struct {
 	manualOff   bool
 	started     time.Time
 	restartHook func() // test seam; nil in production
+	smart       *smartRestart
 }
 
 func main() {
@@ -207,6 +211,10 @@ func NewApp(cfgPath, dataDir string) (*App, error) {
 	app := &App{cfgPath: cfgPath, dataDir: dataDir, cfg: cfg, control: ctl, token: token,
 		controlURL: "http://" + addr.String(), client: &http.Client{Timeout: 90 * time.Second},
 		sessions: loadSessions(dataDir), attempts: map[string][]time.Time{}, started: time.Now()}
+	app.manualOff = cfg.ManualOff
+	app.smart = newSmartRestart(dataDir, app.log)
+	app.smart.enabled = cfg.smartRestartEnabled()
+	app.smart.restartFn = func() { app.restartServiceSoon("smart restart: sustained low quality") }
 	log.SetFlags(0)
 	log.SetOutput(coreLogWriter{app: app})
 	return app, nil
@@ -214,6 +222,11 @@ func NewApp(cfgPath, dataDir string) (*App, error) {
 
 func (a *App) Run() error {
 	a.log("unbar-dashboard " + version + " started")
+	if a.cfg.smartRestartEnabled() {
+		a.log("smart-restart active: sustained quality below 50% restarts the service (max 3 attempts, then silence, max 6/day)")
+	} else {
+		a.log("smart-restart off")
+	}
 	go a.watchdog()
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", a.handleIndex)
@@ -731,14 +744,14 @@ func (a *App) handleState(w http.ResponseWriter, r *http.Request) {
 		"ok": true, "version": version, "status": a.status(), "scan": a.scanStatus(),
 		"servers": publicServers(cfg.Servers), "connectedId": connected, "lastError": lastError,
 		"settings": map[string]any{"socksPort": cfg.SocksPort, "dashboardPort": cfg.DashboardPort, "domain": cfg.Domain,
-			"fastest": cfg.Fastest, "autoSwitch": cfg.AutoSwitch, "autoConnect": cfg.AutoConnect, "detailedLogs": cfg.DetailedLogs, "tcpMode": cfg.TCPMode, "ipv6": cfg.ipv6Enabled(), "selectedId": cfg.SelectedID, "socksUser": cfg.SocksUser, "socksPass": cfg.SocksPass,
+			"fastest": cfg.Fastest, "autoSwitch": cfg.AutoSwitch, "autoConnect": cfg.AutoConnect, "smartRestart": cfg.smartRestartEnabled(), "detailedLogs": cfg.DetailedLogs, "tcpMode": cfg.TCPMode, "ipv6": cfg.ipv6Enabled(), "selectedId": cfg.SelectedID, "socksUser": cfg.SocksUser, "socksPass": cfg.SocksPass,
 			"subscriptionSet": cfg.SubscriptionURL != "", "resolverCount": len(cfg.pool(network)),
 			"resolverMode": cfg.resolverMode(), "customResolvers": strings.Join(cfg.CustomResolvers, ", "),
 			"customCount":    expandedCount(cfg.CustomResolvers),
 			"importFileName": cfg.ImportFileName, "importedAt": cfg.ImportedAt,
 			"importCount": len(cfg.ImportedResolvers), "importAddresses": addressCount(cfg.ImportedResolvers),
 			"networkResolvers": network, "https": r.TLS != nil},
-		"logs": logs, "uptimeSec": int(time.Since(a.started).Seconds()),
+		"logs": logs, "uptimeSec": int(time.Since(a.started).Seconds()), "smartRestart": a.smartSnapshot(),
 	})
 }
 
@@ -988,6 +1001,7 @@ func (a *App) connectServer(s Server) error {
 	if err == nil {
 		a.connected = s.ID
 		a.manualOff = false
+		a.cfg.ManualOff = false
 		a.cfg.SelectedID = s.ID
 		a.lastError = ""
 		_ = a.saveLocked()
@@ -1048,12 +1062,17 @@ func (a *App) handleConnect(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 502, err.Error())
 		return
 	}
+	if a.smart != nil {
+		a.smart.manualReset()
+	}
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
 func (a *App) handleDisconnect(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	a.manualOff = true
+	a.cfg.ManualOff = true
 	a.connected = 0
+	_ = a.saveLocked()
 	a.mu.Unlock()
 	_, err := a.coreCall(http.MethodPost, "/v1/disconnect", map[string]any{})
 	a.mu.Lock()
@@ -1080,6 +1099,9 @@ func (a *App) restartServiceSoon(reason string) {
 }
 
 func (a *App) handleRestart(w http.ResponseWriter, r *http.Request) {
+	if a.smart != nil {
+		a.smart.manualReset()
+	}
 	w.Header().Set("Connection", "close")
 	writeJSON(w, 200, map[string]any{"ok": true, "restart": true})
 	if f, ok := w.(http.Flusher); ok {
@@ -1294,6 +1316,7 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 		Fastest       bool   `json:"fastest"`
 		AutoSwitch    bool   `json:"autoSwitch"`
 		AutoConnect   bool   `json:"autoConnect"`
+		SmartRestart  *bool  `json:"smartRestart"`
 		TCPMode       bool   `json:"tcpMode"`
 		SocksUser     string `json:"socksUser"`
 		SocksPass     string `json:"socksPass"`
@@ -1337,6 +1360,9 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 	a.cfg.Fastest = req.Fastest
 	a.cfg.AutoSwitch = req.AutoSwitch
 	a.cfg.AutoConnect = req.AutoConnect
+	if req.SmartRestart != nil {
+		a.cfg.SmartRestart = req.SmartRestart
+	}
 	a.cfg.TCPMode = req.TCPMode
 	a.cfg.SocksUser = req.SocksUser
 	a.cfg.SocksPass = req.SocksPass
@@ -1378,6 +1404,9 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		a.saveSessionsLocked()
 		a.mu.Unlock()
+	}
+	if req.SmartRestart != nil && a.smart != nil {
+		a.smart.setEnabled(*req.SmartRestart)
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "restart": restart})
 	if req.DetailedLogs != nil && connectedID != 0 {
@@ -1487,6 +1516,16 @@ func (a *App) watchdog() {
 				_ = a.startScan(s, cfg)
 			}
 		}
+		if a.smart != nil {
+			a.smart.tick(qualitySample(st, cfg, manualOff))
+		}
 		time.Sleep(5 * time.Second)
 	}
+}
+
+func (a *App) smartSnapshot() map[string]any {
+	if a.smart == nil {
+		return map[string]any{"mode": "off"}
+	}
+	return a.smart.snapshot()
 }
